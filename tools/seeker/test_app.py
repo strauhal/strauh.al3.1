@@ -1,7 +1,7 @@
 import tempfile, unittest
 from pathlib import Path
 from PIL import Image
-from app import Desk, naming, clean, filename_slug
+from app import Desk, naming, clean, filename_slug, visually_matches
 
 class SeekerTests(unittest.TestCase):
     def test_requires_full_match_and_field_quotes(self):
@@ -9,10 +9,19 @@ class SeekerTests(unittest.TestCase):
         sources=[{'title':'Red House by Jane Doe (1920)','match':'full'}]
         self.assertEqual(naming(d,sources),('Red House by Jane Doe (1920)','source-supported'))
         self.assertEqual(naming(d,[])[1],'description-only')
+        self.assertEqual(naming(d, [], require_match=True), ('', 'unmatched'))
         sources[0]['match']='partial'
         self.assertEqual(naming(d,sources)[1],'description-only')
+        self.assertEqual(naming(d,sources,require_match=True), ('', 'unmatched'))
         sources[0]['match']='full';d['artist']='Invented Artist'
         self.assertEqual(naming(d,sources)[0],'Red House (1920)')
+    def test_reference_requires_same_image(self):
+        image = Image.new('RGB', (80, 100), 'black')
+        image.paste((255, 255, 255), (0, 0, 40, 50))
+        self.assertTrue(visually_matches(image, image.resize((160, 200))))
+        self.assertFalse(visually_matches(image, image.transpose(Image.Transpose.FLIP_LEFT_RIGHT)))
+        self.assertFalse(visually_matches(image, image.crop((0, 0, 80, 80))))
+
     def test_rejects_gibberish_placeholder_and_long_utf8(self):
         with self.assertRaises(ValueError): naming({'description':'Untitled'},[])
         self.assertLessEqual(len(clean('猫'*200).encode()),190)

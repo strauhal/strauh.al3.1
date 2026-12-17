@@ -1,8 +1,8 @@
 # Seeker image naming desk
 
 A local successor to `seeker.html` and `seeker2.html`. Identified works retain
-`Title by Artist (Year).ext`; unknown images receive a short literal description,
-as in the original Seeker. No made-up artist is inserted when search fails.
+`Title by Artist (Year).ext`; reverse search leaves images without a supported title unmatched. The separate
+descriptions-only mode can propose literal descriptions.
 
 Double-click `Open-Seeker.command` to reopen the loaded folder, or run with Python 3.10+ and Pillow (`python3 -m pip install Pillow` if needed):
 
@@ -27,6 +27,10 @@ Full-image match page titles are supplied as evidence. Each metadata field must
 have an exact supporting quote. Similar images and partial matches cannot supply
 attributions. This reduces hallucinations but does not prove attribution: a web
 page can contain multiple works, misleading metadata, or conflicting material.
+When Vision cannot support a title, Seeker searches Wikimedia Commons using a
+specific lead from Gemini. It compares the returned reference with the local
+image and checks the title against the Commons record before proposing a name.
+The source record includes the matched reference URL.
 Review the image and linked sources, edit a proposal if necessary, and approve it.
 Export creates copies in `.seeker/named-.../`, resolves filename collisions, and
 writes a provenance manifest; it never renames or deletes originals. The CSV plan
